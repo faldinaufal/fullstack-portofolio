@@ -18,56 +18,75 @@ const escapeHtml = (value: string) =>
     .replaceAll("'", '&#39;');
 
 const BRAND = '#c24a33';
-const ACCENT = '#d1543f';
 const SANS = "-apple-system,BlinkMacSystemFont,'Segoe UI',Arial,sans-serif";
+// The lotus-and-wordmark logo, hosted as a public asset so email clients can load it (they block
+// inline SVG and data URIs). Override with EMAIL_LOGO_URL for another deployment's domain.
+const LOGO_URL =
+  process.env.EMAIL_LOGO_URL ?? 'https://tempora.faldinaufal.web.id/brand/tempora-logo.png';
 
-/** A tappable button that survives Outlook: a table cell with the colour, a padded link inside. */
+/** A centred, tappable button that survives Outlook: a table cell with the colour, a link inside. */
 function ctaButton(href: string, label: string): string {
-  return `<table role="presentation" cellpadding="0" cellspacing="0" style="margin:10px 0 2px"><tr><td style="background:${BRAND};border-radius:10px">
-<a href="${escapeHtml(href)}" style="display:inline-block;padding:13px 28px;font-family:${SANS};font-size:15px;font-weight:600;color:#ffffff;text-decoration:none">${escapeHtml(label)} &rarr;</a>
-</td></tr></table>`;
+  return `<table role="presentation" cellpadding="0" cellspacing="0" width="100%" style="margin:22px 0 6px"><tr><td align="center">
+<table role="presentation" cellpadding="0" cellspacing="0"><tr><td style="background:${BRAND};border-radius:11px">
+<a href="${escapeHtml(href)}" style="display:inline-block;padding:14px 34px;font-family:${SANS};font-size:15px;font-weight:600;color:#ffffff;text-decoration:none">${escapeHtml(label)} &rarr;</a>
+</td></tr></table></td></tr></table>`;
 }
 
 /** The one-time code, big and monospaced (letter-spacing stands in for separate tiles). */
 function codeBlock(code: string): string {
-  return `<table role="presentation" cellpadding="0" cellspacing="0" width="100%" style="margin:8px 0 4px"><tr><td align="center" style="background:#faf7f4;border:1px solid #efe9e3;border-radius:14px;padding:20px 16px">
+  return `<table role="presentation" cellpadding="0" cellspacing="0" width="100%" style="margin:18px 0 6px"><tr><td align="center" style="background:#faf7f4;border:1px solid #efe9e3;border-radius:14px;padding:22px 16px">
 <div style="font-family:${SANS};font-size:11px;font-weight:600;letter-spacing:1.5px;color:#a0968d">ONE-TIME CODE</div>
-<div style="font-family:'Courier New',Consolas,monospace;font-size:36px;font-weight:700;letter-spacing:10px;color:#1b2a33;margin-top:10px;padding-left:10px">${escapeHtml(code)}</div>
+<div style="font-family:'Courier New',Consolas,monospace;font-size:38px;font-weight:700;letter-spacing:10px;color:#1b2a33;margin-top:10px;padding-left:10px">${escapeHtml(code)}</div>
+</td></tr></table>`;
+}
+
+/** "Or paste this link" — the raw URL, for when a client does not render the button. */
+function altLinkBox(href: string): string {
+  return `<table role="presentation" cellpadding="0" cellspacing="0" width="100%" style="margin:14px 0 2px"><tr><td style="background:#faf7f4;border:1px solid #efe9e3;border-radius:12px;padding:12px 14px">
+<div style="font-family:${SANS};font-size:11px;font-weight:600;letter-spacing:1px;color:#a0968d;margin-bottom:6px">OR PASTE THIS LINK</div>
+<div style="font-family:'Courier New',Consolas,monospace;font-size:12px;line-height:1.5;color:#6b625b;word-break:break-all">${escapeHtml(href)}</div>
 </td></tr></table>`;
 }
 
 interface LayoutOptions {
   code?: string;
   cta?: { href: string; label: string };
+  /** Show the raw link under the button (auth links, where the button may be blocked). */
+  altLink?: boolean;
   /** Small print under the action (validity, "ignore if this wasn't you"). */
   note?: string;
 }
 
 /**
- * One accessible, email-client-safe column: a serif wordmark, a white card with a heading,
- * the paragraphs, an optional code or button, small print, and a footer. Real text, no images
- * (nothing to block or break), inline styles only, and no unproven compliance claims.
+ * One accessible, email-client-safe column: the hosted logo, a white card with a centred heading,
+ * the content, an optional code or button, small print, and a footer. Inline styles only, and no
+ * unproven claims (no compliance badges, no device/location — the system doesn't have them).
  */
 function layout(title: string, paragraphs: string[], opts: LayoutOptions = {}): string {
   const body = paragraphs
-    .map((p) => `<p style="margin:0 0 14px;font-size:15px;line-height:1.6;color:#44403c">${p}</p>`)
+    .map(
+      (p) =>
+        `<p style="margin:0 0 14px;font-size:15px;line-height:1.6;color:#44403c;text-align:center">${p}</p>`,
+    )
     .join('');
   const code = opts.code ? codeBlock(opts.code) : '';
   const cta = opts.cta ? ctaButton(opts.cta.href, opts.cta.label) : '';
+  const altLink = opts.altLink && opts.cta ? altLinkBox(opts.cta.href) : '';
   const note = opts.note
-    ? `<p style="margin:18px 0 0;font-size:13px;line-height:1.6;color:#8a7f77">${opts.note}</p>`
+    ? `<p style="margin:18px 0 0;font-size:13px;line-height:1.6;color:#8a7f77;text-align:center">${opts.note}</p>`
     : '';
   return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${escapeHtml(title)}</title></head>
 <body style="margin:0;padding:0;background:#f4f1ee">
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f4f1ee"><tr><td align="center" style="padding:28px 16px">
-<table role="presentation" cellpadding="0" cellspacing="0" width="100%" style="max-width:560px;width:100%">
-<tr><td style="padding:2px 4px 16px;font-family:Georgia,'Times New Roman',serif;font-size:22px;font-weight:700;color:${BRAND};letter-spacing:0.3px">Tempora</td></tr>
-<tr><td style="background:#ffffff;border:1px solid #ece7e2;border-radius:16px;padding:34px 30px">
-<div style="width:38px;height:4px;background:${ACCENT};border-radius:2px;margin:0 0 18px"></div>
-<h1 style="margin:0 0 18px;font-family:${SANS};font-size:23px;line-height:1.25;font-weight:700;color:#1b2a33">${escapeHtml(title)}</h1>
-${body}${code}${cta}${note}
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f4f1ee"><tr><td align="center" style="padding:30px 16px">
+<table role="presentation" cellpadding="0" cellspacing="0" width="100%" style="max-width:544px;width:100%">
+<tr><td align="center" style="padding:0 0 22px">
+<img src="${LOGO_URL}" width="148" alt="Tempora" style="display:block;width:148px;max-width:60%;height:auto;border:0">
 </td></tr>
-<tr><td style="padding:18px 8px 0;font-family:${SANS};font-size:12px;line-height:1.6;color:#8a7f77">
+<tr><td style="background:#ffffff;border:1px solid #ece7e2;border-radius:18px;padding:38px 34px">
+<h1 style="margin:0 0 18px;font-family:${SANS};font-size:24px;line-height:1.25;font-weight:700;color:#1b2a33;text-align:center">${escapeHtml(title)}</h1>
+${body}${code}${cta}${altLink}${note}
+</td></tr>
+<tr><td align="center" style="padding:20px 8px 0;font-family:${SANS};font-size:12px;line-height:1.7;color:#8a7f77;text-align:center">
 <strong style="color:#6b625b">Tempora</strong> &middot; booking and invoicing for studios and clinics<br>
 This is an automated message — please don't reply to it.
 </td></tr>
@@ -99,6 +118,7 @@ const RENDERERS: { [T in EmailTemplate]: Renderer<T> } = {
       [`Hi ${escapeHtml(name)},`, 'Choose a new password to get back into the Tempora Console.'],
       {
         cta: { href: resetUrl, label: 'Choose a new password' },
+        altLink: true,
         note: `This link is valid for ${expiresInMinutes} minutes. If you did not ask for this, you can ignore this email.`,
       },
     ),
@@ -125,6 +145,7 @@ const RENDERERS: { [T in EmailTemplate]: Renderer<T> } = {
       ],
       {
         cta: { href: verifyUrl, label: 'Confirm email address' },
+        altLink: true,
         note: `This link is valid for ${expiresInHours} hours. If you did not create a Tempora account, you can ignore this email.`,
       },
     ),
@@ -138,6 +159,7 @@ const RENDERERS: { [T in EmailTemplate]: Renderer<T> } = {
       [`Hi ${escapeHtml(name)},`, 'Choose a new password to get back into your Tempora account.'],
       {
         cta: { href: resetUrl, label: 'Choose a new password' },
+        altLink: true,
         note: `This link is valid for ${expiresInMinutes} minutes. If you did not ask for this, you can ignore this email.`,
       },
     ),
@@ -322,6 +344,7 @@ If you were not expecting this, ignore this email.`,
         ],
         {
           cta: { href: acceptUrl, label: 'Accept the invitation' },
+          altLink: true,
           note: `This invitation is valid for ${expiresInDays} days. If you were not expecting this, you can ignore this email.`,
         },
       ),
