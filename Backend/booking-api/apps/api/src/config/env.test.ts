@@ -35,8 +35,8 @@ describe('environment', () => {
     const env = loadEnv({ ...base, STRIPE_SECRET_KEY: '', STRIPE_WEBHOOK_SECRET: '' });
     expect(env.STRIPE_SECRET_KEY).toBeUndefined();
     // One real key with the other empty is still half a setup.
-    expect(() => loadEnv({ ...base, STRIPE_SECRET_KEY: 'sk_test_4217', STRIPE_WEBHOOK_SECRET: '' })).toThrow(
-      /or neither/,
-    );
+    expect(() =>
+      loadEnv({ ...base, STRIPE_SECRET_KEY: 'sk_test_4217', STRIPE_WEBHOOK_SECRET: '' }),
+    ).toThrow(/or neither/);
   });
 });
