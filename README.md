@@ -4,11 +4,15 @@ Three independent full-stack projects, each built from scratch with fictional da
 
 | # | Project | Frontend | Backend | Status | Live demo |
 |---|---|---|---|---|---|
-| 1 | **Tempora — Booking & Invoicing SaaS**: multi-tenant, roles, conflict-free booking, invoices, Stripe (test mode), dashboard charts | [`Frontend/booking-saas`](Frontend/booking-saas) · Next.js, TypeScript, Tailwind (3 apps) | [`Backend/booking-api`](Backend/booking-api) · Node.js (TypeScript), Fastify, PostgreSQL, Prisma, Docker | In progress | [tempora.faldinaufal.web.id](https://tempora.faldinaufal.web.id) |
+| 1 | **Tempora — Booking & Invoicing SaaS**: multi-tenant, roles, conflict-free booking, invoices, Stripe (test mode), dashboard charts | [`Frontend/booking-saas`](Frontend/booking-saas) · Next.js, TypeScript, Tailwind (3 apps) | [`Backend/booking-api`](Backend/booking-api) · Node.js (TypeScript), Fastify, PostgreSQL, Prisma, Docker | **Live** | [tempora.faldinaufal.web.id](https://tempora.faldinaufal.web.id) |
 | 2 | **Company Website**: landing, services, blog, contact form, content admin, animations | [`Frontend/company-website`](Frontend/company-website) · Next.js, TypeScript, Tailwind, Framer Motion | [`Backend/company-website-supabase`](Backend/company-website-supabase) · Supabase (Postgres, Auth, RLS, Storage, Edge Functions) | Planned | - |
 | 3 | **AI Document Chat (RAG)**: upload documents, streaming answers with sources, chat history | [`Frontend/ai-chat`](Frontend/ai-chat) · Next.js, TypeScript, Tailwind | [`Backend/ai-chat-api`](Backend/ai-chat-api) · Python FastAPI, PostgreSQL + pgvector | Planned | - |
 
 ## Try the Tempora demo
+
+[![Tempora Console dashboard](Frontend/booking-saas/docs/screenshots/console-dashboard.png)](Frontend/booking-saas/README.md#screenshots)
+
+*The Console dashboard — charts are hand-built (no chart library). [More screenshots](Frontend/booking-saas/README.md#screenshots): Portal, Console and Platform Admin, light and dark, desktop and mobile.*
 
 Everything in the demo is fictional, and the data is shared by every visitor.
 

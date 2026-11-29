@@ -112,6 +112,10 @@ services:
       S3_ACCESS_KEY_ID: ${S3_ACCESS_KEY_ID:?Set S3_ACCESS_KEY_ID in .env (see .env.example)}
       S3_SECRET_ACCESS_KEY: ${S3_SECRET_ACCESS_KEY:?Set S3_SECRET_ACCESS_KEY in .env}
       S3_PUBLIC_BASE_URL: http://localhost:8333/tempora-files
+      # Stripe test mode: set both in .env to use real Stripe Checkout; unset = demo checkout.
+      # Get the webhook secret from `stripe listen --forward-to localhost:4000/v1/webhooks/stripe`.
+      STRIPE_SECRET_KEY: ${STRIPE_SECRET_KEY:-}
+      STRIPE_WEBHOOK_SECRET: ${STRIPE_WEBHOOK_SECRET:-}
     ports:
       - '4000:4000'
     # Not waiting for the seed: if it cannot run (see its log), the stack still starts.
@@ -129,8 +133,10 @@ services:
       NODE_ENV: production
       LOG_LEVEL: info
       JOBS_DATABASE_URL: postgresql://tempora_jobs:${TEMPORA_JOBS_PASSWORD:?Set TEMPORA_JOBS_PASSWORD in .env}@postgres:5432/tempora
-      SMTP_URL: smtp://mailpit:1025
-      EMAIL_FROM: Tempora <no-reply@tempora.local>
+      # Mailpit by default (http://localhost:8025). To test real delivery locally, set SMTP_URL
+      # and EMAIL_FROM in .env to a real provider; emails to @demo.test still go to the demo inbox.
+      SMTP_URL: ${SMTP_URL:-smtp://mailpit:1025}
+      EMAIL_FROM: ${EMAIL_FROM:-Tempora <no-reply@tempora.local>}
     depends_on:
       migrate:
         condition: service_completed_successfully

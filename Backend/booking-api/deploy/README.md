@@ -197,7 +197,13 @@ Commands like these use the images of the last deploy: `deploy.sh` writes its co
 
 **Roll back:** run **Actions → Deploy → Run workflow** with an earlier tag (`v1.2.0`) or commit SHA, or on the server run `sh /opt/tempora/deploy/deploy.sh <older sha>`. Migrations are backward compatible, so the database stays as it is.
 
-**Emails** to demo addresses (`@demo.test`) appear in the public demo inbox at `https://<domain>/demo-inbox`. Every other email stays on the server in Mailpit until an email provider is chosen. Read them from your computer through a tunnel: `ssh -L 8025:localhost:8025 deploy@<server>`, then open `http://localhost:8025`.
+**Emails** to demo addresses (`@demo.test`) appear in the public demo inbox at `https://<domain>/demo-inbox`. Every other address goes to SMTP (`SMTP_URL`). Left unset, that is a private Mailpit on the server, so the mail is not delivered — read it through a tunnel: `ssh -L 8025:localhost:8025 deploy@<server>`, then open `http://localhost:8025`. To actually deliver it (so a visitor who signs up with a real email receives it), set `SMTP_URL` and `EMAIL_FROM` in `.env` to a real provider:
+
+1. Create an account with a provider that offers SMTP (e.g. [Resend](https://resend.com) — a free tier, works without a registered company).
+2. Verify a sending domain with it (add the DNS records it gives), e.g. `tempora.<domain>`, so `EMAIL_FROM` can be `Tempora <no-reply@tempora.<domain>>`.
+3. Put its SMTP URL and that `EMAIL_FROM` in `/opt/tempora/deploy/.env`, then `docker compose up -d worker`.
+
+Demo addresses still go to the demo inbox. The live demo is public, so keep a provider with a low daily cap as a safety net on top of the API's rate limits.
 
 **Restore a backup:**
 

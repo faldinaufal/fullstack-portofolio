@@ -3,6 +3,13 @@
 
 import { z } from 'zod';
 
+/**
+ * An optional secret whose value may arrive as an empty string (Docker Compose substitutes
+ * `""` for an unset `${VAR}`): treat empty as "not set" so the demo default still starts.
+ */
+const optionalSecret = (schema: z.ZodString) =>
+  z.preprocess((value) => (value === '' ? undefined : value), schema.optional());
+
 const STORAGE_KEYS = [
   'S3_ENDPOINT',
   'S3_BUCKET',
@@ -34,8 +41,8 @@ const EnvSchema = z
      * Stripe test mode (FSD 0.2). When the secret key is missing, the demo payment provider is
      * used: same flow and signed webhooks, with a demo checkout page in the Portal.
      */
-    STRIPE_SECRET_KEY: z.string().startsWith('sk_').optional(),
-    STRIPE_WEBHOOK_SECRET: z.string().startsWith('whsec_').optional(),
+    STRIPE_SECRET_KEY: optionalSecret(z.string().startsWith('sk_')),
+    STRIPE_WEBHOOK_SECRET: optionalSecret(z.string().startsWith('whsec_')),
     /** Platform time zone (IANA name): slots and opening hours are wall-clock times in it (FSD 4.1). */
     APP_TIME_ZONE: z
       .string()

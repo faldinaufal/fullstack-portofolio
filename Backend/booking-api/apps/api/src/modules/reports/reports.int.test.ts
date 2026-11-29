@@ -65,6 +65,10 @@ async function seed() {
 
 /** Moves the clock and logs the owner and Ines in again (sessions end after 12 idle hours). */
 async function travel(instant: string) {
+  // Set the clock to this instant. `advance` adds to the offset, so reset first; otherwise a
+  // second call stacks the offsets and the clock overshoots (far enough, on a run whose Monday
+  // is a week out, to push a session past the window where it can be marked done/no-show).
+  h.clock.reset();
   h.clock.advance(new Date(instant).getTime() - Date.now());
   const flows = consoleFlows(h);
   return {

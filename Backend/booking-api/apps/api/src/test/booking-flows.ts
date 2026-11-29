@@ -9,11 +9,19 @@ import { TestBrowser, type Harness } from './harness.js';
 
 export const NY = 'America/New_York';
 
-/** The next date (in New York) with the given weekday, at least 2 days ahead. */
+/**
+ * A date (in New York) with the given weekday (1 = Monday … 7/0 = Sunday), at least
+ * `minDaysAhead` days ahead. It anchors on the Monday of the first week that starts at least
+ * that far ahead, then offsets to the requested weekday — so the dates a test derives keep
+ * calendar order (Monday < Tuesday < …) whatever weekday the suite happens to run on. Picking
+ * each weekday independently used to put, say, Tuesday in an earlier week than Monday when the
+ * run started on a Sunday, which reversed `from..to` ranges and broke filters.
+ */
 export function nextWeekday(weekday: number, minDaysAhead = 2): string {
   const d = new Date(`${todayIn(NY, new Date())}T12:00:00Z`);
   d.setUTCDate(d.getUTCDate() + minDaysAhead);
-  while (d.getUTCDay() !== weekday) d.setUTCDate(d.getUTCDate() + 1);
+  while (d.getUTCDay() !== 1) d.setUTCDate(d.getUTCDate() + 1); // the anchor Monday
+  d.setUTCDate(d.getUTCDate() + ((weekday === 0 ? 7 : weekday) - 1));
   return d.toISOString().slice(0, 10);
 }
 

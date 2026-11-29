@@ -25,6 +25,12 @@ export function createStripePaymentProvider({
 }): PaymentProvider {
   const stripe = new Stripe(secretKey, { maxNetworkRetries: 1, timeout: 10_000 });
 
+  // In test mode, visitors of the public demo don't know the test card. Stripe never shows it,
+  // so print it on the Checkout page itself. Never added with a live key (sk_live_...).
+  const testCardHint = secretKey.startsWith('sk_test_')
+    ? 'Demo payment — no real charge. Use test card 4242 4242 4242 4242, any future expiry date (e.g. 12/34) and any CVC (e.g. 123).'
+    : null;
+
   return {
     name: 'stripe',
 
@@ -48,6 +54,7 @@ export function createStripePaymentProvider({
           cancel_url: input.cancelUrl,
           metadata: { ...input.metadata },
           payment_intent_data: { metadata: { ...input.metadata } },
+          ...(testCardHint && { custom_text: { submit: { message: testCardHint } } }),
         });
         if (!session.url) throw new Error('Stripe returned no Checkout URL');
         return { sessionId: session.id, url: session.url };
