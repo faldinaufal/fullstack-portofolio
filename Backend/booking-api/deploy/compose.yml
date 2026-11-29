@@ -126,6 +126,11 @@ services:
       # The same domain is in the apps' build (ci.yml) and below for the worker and the seed.
       DEMO_MODE: 'true'
       DEMO_EMAIL_DOMAIN: demo.test
+      # Stripe test mode (FSD 0.2, 5.6): set both in .env to use real Stripe Checkout. Unset
+      # (the default) keeps the demo checkout page. The webhook secret comes from a test-mode
+      # endpoint in the Stripe dashboard pointing at https://api-<domain>/v1/webhooks/stripe.
+      STRIPE_SECRET_KEY: ${STRIPE_SECRET_KEY:-}
+      STRIPE_WEBHOOK_SECRET: ${STRIPE_WEBHOOK_SECRET:-}
     depends_on:
       migrate:
         condition: service_completed_successfully
