@@ -5,6 +5,7 @@
 
 import { Card, Icon } from '@tempora/ui';
 import { useSearchParams } from 'next/navigation';
+import { useEffect, useState } from 'react';
 import {
   useReservation,
   useReservationByLink,
@@ -44,6 +45,14 @@ export function PayScreen({ id }: Readonly<{ id: string }>) {
  */
 export function ConfirmationScreen({ id }: Readonly<{ id: string }>) {
   const reservation = useReservation(id, { waitForPayment: true });
+  // A webhook usually confirms within seconds. Switch to the "taking longer" message and the
+  // pay/cancel fallback once after a delay — not off `isFetching`, which toggles on every poll
+  // and made the text and buttons flicker.
+  const [tookTooLong, setTookTooLong] = useState(false);
+  useEffect(() => {
+    const timer = setTimeout(() => setTookTooLong(true), 20_000);
+    return () => clearTimeout(timer);
+  }, []);
   if (reservation.isPending) return <ReservationLoading />;
   if (reservation.isError) return <ReservationUnavailable />;
   const data = reservation.data;
@@ -56,13 +65,13 @@ export function ConfirmationScreen({ id }: Readonly<{ id: string }>) {
         <Card className="flex items-center gap-3 p-5" aria-live="polite">
           <Icon name="timer" size={20} />
           <span>
-            {reservation.isFetching
-              ? 'Waiting for the payment provider. This usually takes a few seconds.'
-              : 'This is taking longer than usual. We will email you as soon as the payment is confirmed.'}
+            {tookTooLong
+              ? 'This is taking longer than usual. We will email you as soon as the payment is confirmed.'
+              : 'Waiting for the payment provider. This usually takes a few seconds.'}
           </span>
         </Card>
         <ReservationSummaryCard reservation={data} />
-        {!reservation.isFetching && <PaymentActions reservation={data} />}
+        {tookTooLong && <PaymentActions reservation={data} />}
       </ReservationPage>
     );
   }
