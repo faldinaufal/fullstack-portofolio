@@ -327,7 +327,14 @@ ${consoleUrl}`,
     ]),
   }),
 
-  'console.invitation': ({ businessName, inviterName, role, branchName, acceptUrl, expiresInDays }) => {
+  'console.invitation': ({
+    businessName,
+    inviterName,
+    role,
+    branchName,
+    acceptUrl,
+    expiresInDays,
+  }) => {
     const place = branchName ? `${role} at ${branchName}` : role;
     return {
       subject: `${inviterName} invited you to ${businessName} on Tempora`,
