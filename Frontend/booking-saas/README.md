@@ -10,6 +10,46 @@ Frontends of **Tempora**, a multi-tenant booking and invoicing platform (fiction
 | `apps/console` | Business owners, managers and staff | http://localhost:3001 |
 | `apps/platform-admin` | Tempora operators | http://localhost:3002 |
 
+**Live demo:** [Portal](https://tempora.faldinaufal.web.id) · [Console](https://console-tempora.faldinaufal.web.id) · [Platform Admin](https://admin-tempora.faldinaufal.web.id). Demo logins and how the emailed codes reach a public inbox are in the [repository README](../../README.md#try-the-tempora-demo).
+
+## Screenshots
+
+All data is fictional. Captured from the running apps; dark mode and mobile are the same screens.
+
+### Console — business team
+
+The dashboard's charts (revenue, utilization, no-show rate) are **hand-built with SVG and CSS, no chart library**.
+
+| Dashboard (light) | Dashboard (dark) |
+|---|---|
+| ![Console dashboard, light](docs/screenshots/console-dashboard.png) | ![Console dashboard, dark](docs/screenshots/console-dashboard-dark.png) |
+
+| Calendar | Services (one catalogue for every branch) | Dashboard (mobile) |
+|---|---|---|
+| ![Console calendar](docs/screenshots/console-calendar.png) | ![Console services](docs/screenshots/console-services.png) | ![Console dashboard on mobile](docs/screenshots/console-dashboard-mobile.png) |
+
+### Portal — customers and guests
+
+| Home (light) | Home (dark) | Home (mobile) |
+|---|---|---|
+| ![Portal home, light](docs/screenshots/portal-home.png) | ![Portal home, dark](docs/screenshots/portal-home-dark.png) | ![Portal home on mobile](docs/screenshots/portal-home-mobile.png) |
+
+| Business page | My bookings | Invoices (dark) |
+|---|---|---|
+| ![Business page](docs/screenshots/portal-business.png) | ![My bookings](docs/screenshots/portal-bookings.png) | ![Invoices, dark](docs/screenshots/portal-invoices-dark.png) |
+
+**Payment — Stripe Checkout (test mode).** In the public demo the hosted page shows which test card to use, so visitors never need a real card (a real card is rejected in test mode anyway). The [public demo inbox](https://tempora.faldinaufal.web.id/demo-inbox) collects the login codes and booking emails.
+
+| Stripe Checkout (test mode) | Demo inbox |
+|---|---|
+| ![Stripe Checkout with a test-card hint](docs/screenshots/stripe-checkout.png) | ![Public demo inbox](docs/screenshots/portal-demo-inbox.png) |
+
+### Platform Admin — Tempora operators
+
+| Overview | Tenants (dark) |
+|---|---|
+| ![Platform Admin overview](docs/screenshots/admin-overview.png) | ![Platform Admin tenants, dark](docs/screenshots/admin-tenants-dark.png) |
+
 ## Stack
 
 Next.js 16 (App Router) · React 19 · TypeScript · Tailwind CSS 4 · TanStack Query · Vitest + Testing Library
