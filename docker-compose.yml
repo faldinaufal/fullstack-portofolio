@@ -133,8 +133,10 @@ services:
       NODE_ENV: production
       LOG_LEVEL: info
       JOBS_DATABASE_URL: postgresql://tempora_jobs:${TEMPORA_JOBS_PASSWORD:?Set TEMPORA_JOBS_PASSWORD in .env}@postgres:5432/tempora
-      SMTP_URL: smtp://mailpit:1025
-      EMAIL_FROM: Tempora <no-reply@tempora.local>
+      # Mailpit by default (http://localhost:8025). To test real delivery locally, set SMTP_URL
+      # and EMAIL_FROM in .env to a real provider; emails to @demo.test still go to the demo inbox.
+      SMTP_URL: ${SMTP_URL:-smtp://mailpit:1025}
+      EMAIL_FROM: ${EMAIL_FROM:-Tempora <no-reply@tempora.local>}
     depends_on:
       migrate:
         condition: service_completed_successfully

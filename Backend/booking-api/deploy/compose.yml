@@ -145,8 +145,13 @@ services:
       NODE_ENV: production
       LOG_LEVEL: info
       JOBS_DATABASE_URL: postgresql://tempora_jobs:${TEMPORA_JOBS_PASSWORD}@postgres:5432/tempora
-      SMTP_URL: smtp://mailpit:1025
-      EMAIL_FROM: Tempora <no-reply@${DOMAIN}>
+      # Emails to demo addresses go to the public demo inbox; every other address goes to SMTP.
+      # Unset (the default) is Mailpit on this server, so real-address mail is only viewable over
+      # an SSH tunnel. Set SMTP_URL to a real provider (e.g. Resend) in .env to actually deliver
+      # it, keeping the demo inbox for @demo.test. EMAIL_FROM must be an address the provider is
+      # allowed to send from (a domain verified with it).
+      SMTP_URL: ${SMTP_URL:-smtp://mailpit:1025}
+      EMAIL_FROM: ${EMAIL_FROM:-Tempora <no-reply@${DOMAIN}>}
       # Emails to @demo.test go to the public demo inbox; the rest stay in Mailpit.
       DEMO_MODE: 'true'
       DEMO_EMAIL_DOMAIN: demo.test
