@@ -356,11 +356,11 @@ function CodeTiles({ code }: Readonly<{ code: string }>) {
       <span className="sr-only">{code}</span>
       <span aria-hidden="true" className="flex items-center gap-1.5 sm:gap-2.5">
         {digits.map((digit, index) => (
-          <span key={index} className="flex items-center gap-1.5 sm:gap-2.5">
-            {index === 3 && <span className="font-mono text-xl font-bold text-muted">-</span>}
-            <span className="flex h-12 w-10 items-center justify-center rounded-xl border border-border bg-surface font-mono text-2xl font-bold text-primary-text shadow-sm sm:h-16 sm:w-14 sm:text-[32px]">
-              {digit}
-            </span>
+          <span
+            key={index}
+            className="flex h-12 w-10 items-center justify-center rounded-xl border border-border bg-surface font-mono text-2xl font-bold text-primary-text shadow-sm sm:h-16 sm:w-14 sm:text-[32px]"
+          >
+            {digit}
           </span>
         ))}
       </span>
