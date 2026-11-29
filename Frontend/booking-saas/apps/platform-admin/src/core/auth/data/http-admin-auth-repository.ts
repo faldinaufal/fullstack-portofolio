@@ -13,7 +13,8 @@ import { request, toRequestError } from '../../shared/data/to-request-error';
 import type { Admin, AdminAuthRepository, CodeChallenge } from '../domain/admin-auth';
 
 const A = '/v1/admin';
-const NoContent = z.null();
+// The API client reads an empty 204 body as `undefined` (not `null`).
+const NoContent = z.undefined();
 
 export const toAdmin = (dto: AdminMe): Admin => ({
   ...dto,
