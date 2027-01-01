@@ -147,15 +147,20 @@ describe('branches', () => {
     });
     expect(twice.statusCode).toBe(400);
 
+    // Future dates, so the branch's upcoming-closures list still returns them whatever day the
+    // suite runs on; a hardcoded past date would be filtered out (this test broke on 2027-01-01).
+    const iso = (d: Date) => d.toISOString().slice(0, 10);
+    const startsOn = iso(new Date(Date.now() + 30 * 86_400_000));
+    const endsOn = iso(new Date(Date.now() + 32 * 86_400_000));
     const closure = await owner.post(`${C}/branches/${branch.id}/closures`, {
-      startsOn: '2026-12-24',
-      endsOn: '2026-12-26',
+      startsOn,
+      endsOn,
       reason: 'Winter holidays',
     });
     expect(closure.statusCode).toBe(201);
     const { id } = closure.json<{ id: string }>();
     expect((await owner.get(`${C}/branches/${branch.id}`)).json()).toMatchObject({
-      closures: [{ id, startsOn: '2026-12-24', endsOn: '2026-12-26' }],
+      closures: [{ id, startsOn, endsOn }],
     });
     expect(
       (await owner.request('DELETE', `${C}/branches/${branch.id}/closures/${id}`)).statusCode,
